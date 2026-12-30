@@ -1,0 +1,24 @@
+{
+  "name": "silksong-todo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A Hollow Knight: Silksong collectibles checklist, by map area.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/cinzel": "^6.0.1",
+    "@fontsource/alegreya-sans": "^6.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.6"
+  }
+}

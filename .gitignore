@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.vite/
+
+# Playwright output
+/test-results/
+/playwright-report/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.local
+.claude/settings.local.json
+
+*.log
+.vscode/*
+.DS_Store
+Thumbs.db
+desktop.ini
