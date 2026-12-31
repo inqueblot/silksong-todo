@@ -174,6 +174,28 @@ test('hiding found items leaves the rest, then says all found', async ({ page })
   await expect(page.getByText('All found').first()).toBeVisible();
 });
 
+test('a finished location loses its tab at once, but stays open and in the sidebar', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const tab = page.getByRole('tab', { name: 'Cogwork Core' });
+  await openTab(page, 'Cogwork Core');
+  for (const box of await items(page).getByRole('checkbox').all()) await box.check();
+  await expect(tab).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Cogwork Core');
+
+  // The arrow keys still work with no tab selected.
+  await page.getByRole('tab', { name: /^All/ }).press('ArrowRight');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Moss Grotto and Bone Bottom');
+
+  // The sidebar still opens it, and unticking an item brings the tab back.
+  await page.getByRole('navigation', { name: 'Location list' }).getByRole('button', { name: 'Cogwork Core' }).click();
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Cogwork Core');
+  await expect(tab).toHaveCount(0);
+  await items(page).first().getByRole('checkbox').uncheck();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  await expect(tab).toBeInViewport();
+});
+
 test('Sea of Sorrow is hidden until it is turned on', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('tab', { name: 'Pharloom Bay' })).toHaveCount(0);

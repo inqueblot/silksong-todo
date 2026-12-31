@@ -6,6 +6,10 @@ export default function Tabs({ tabs, value, onChange }) {
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
 
+  // A finished location can be open without having a tab.
+  const hasTab = tabs.some((tab) => tab.id === value);
+  const focusable = hasTab ? value : tabs[0].id;
+
   const checkEnds = () => {
     const { scrollLeft, scrollWidth, clientWidth } = list.current;
     setAtStart(scrollLeft <= 1);
@@ -23,6 +27,7 @@ export default function Tabs({ tabs, value, onChange }) {
 
   // Scroll only when the open tab, plus a bit of its neighbours, is out of view.
   useEffect(() => {
+    if (!hasTab) return;
     const row = list.current;
     const tab = document.getElementById(`tab-${value}`);
     const margin = Math.max(0, Math.min(80, (row.clientWidth - tab.offsetWidth) / 2));
@@ -30,12 +35,12 @@ export default function Tabs({ tabs, value, onChange }) {
     const right = tab.offsetLeft + tab.offsetWidth + margin;
     if (left < row.scrollLeft) row.scrollTo({ left });
     else if (right > row.scrollLeft + row.clientWidth) row.scrollTo({ left: right - row.clientWidth });
-  }, [value]);
+  }, [value, hasTab]);
 
   const page = (direction) => list.current.scrollBy({ left: direction * list.current.clientWidth * 0.8 });
 
   const onKeyDown = (event) => {
-    const at = tabs.findIndex((tab) => tab.id === value);
+    const at = tabs.findIndex((tab) => tab.id === focusable);
     const next = {
       ArrowRight: tabs[at + 1] ?? tabs[0],
       ArrowLeft: tabs[at - 1] ?? tabs.at(-1),
@@ -68,7 +73,7 @@ export default function Tabs({ tabs, value, onChange }) {
             role="tab"
             aria-selected={tab.id === value}
             aria-controls="panel"
-            tabIndex={tab.id === value ? 0 : -1}
+            tabIndex={tab.id === focusable ? 0 : -1}
             style={tab.style}
             onClick={() => onChange(tab.id)}
           >

@@ -37,6 +37,12 @@ export default function App() {
   const countFound = (list) => list.filter((item) => isFound.has(item.id)).length;
   const score = (list) => `${countFound(list)}/${list.length}`;
 
+  // Finished locations get no tab, but stay in the sidebar. Ticking the last item
+  // of the open location removes its tab, but leaves the location open.
+  const tabbed = areas.filter(
+    (entry) => entry === ALL || itemsIn(entry).some((item) => !isFound.has(item.id))
+  );
+
   // What the tabs and the sidebar show for a location.
   const toTab = (entry) => ({ ...entry, score: score(itemsIn(entry)), style: colours(entry) });
 
@@ -145,12 +151,12 @@ export default function App() {
         </header>
 
         <Tabs
-          tabs={areas.map(toTab)}
+          tabs={tabbed.map(toTab)}
           value={area.id}
           onChange={openTab}
         />
 
-        <main id="panel" role="tabpanel" aria-labelledby={`tab-${area.id}`}>
+        <main id="panel" role="tabpanel" aria-label={area.name}>
           {area === ALL ? (
             <div className="wide">{COLUMNS.flat().map(renderBox)}</div>
           ) : (
